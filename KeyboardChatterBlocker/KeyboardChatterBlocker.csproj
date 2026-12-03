@@ -90,6 +90,8 @@
       <DependentUpon>KeyConfigurationForm.cs</DependentUpon>
     </Compile>
     <Compile Include="KeysHelper.cs" />
+    <Compile Include="Lang.cs" />
+    <Compile Include="Localization.cs" />
     <Compile Include="MainBlockerForm.cs">
       <SubType>Form</SubType>
     </Compile>

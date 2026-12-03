@@ -21,6 +21,7 @@ namespace KeyboardChatterBlocker
         public KeyConfigurationForm()
         {
             InitializeComponent();
+            ApplyLocalization();
         }
 
         /// <summary>
@@ -38,10 +39,10 @@ namespace KeyboardChatterBlocker
         /// </summary>
         public void KeyConfigurationForm_Load(object sender, EventArgs e)
         {
-            ConfigureKeyLabel.Text = "Configure Key: " + Key.Stringify();
-            GlobalLabel.Text = "Global Default: " + Program.Blocker.GlobalChatterTimeLimit;
+            ConfigureKeyLabel.Text = Lang.ConfigureKeyTitle(Key.Stringify());
+            GlobalLabel.Text = Lang.GlobalDefaultLabel(Program.Blocker.GlobalChatterTimeLimit);
             uint curVal = Program.Blocker.KeysToChatterTime[Key] ?? Program.Blocker.GlobalChatterTimeLimit;
-            WasLabel.Text = "Was: " + curVal;
+            WasLabel.Text = Lang.WasLabel(curVal);
             numericUpDown1.Value = curVal;
         }
 

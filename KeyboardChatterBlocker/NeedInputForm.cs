@@ -21,6 +21,7 @@ namespace KeyboardChatterBlocker
         public NeedInputForm()
         {
             InitializeComponent();
+            ApplyLocalization();
         }
 
         /// <summary>
@@ -86,36 +87,13 @@ namespace KeyboardChatterBlocker
         /// </summary>
         private void AlternateInputsBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            Keys key = Keys.None;
-            switch (AlternateInputsBox.Text)
-            {
-                case "Tab": key = Keys.Tab; break;
-                case "Enter": key = Keys.Enter; break;
-                case "Escape": key = Keys.Escape; break;
-                case "Left Ctrl": key = Keys.LControlKey; break;
-                case "Right Ctrl": key = Keys.RControlKey; break;
-                case "Left Alt": key = Keys.LMenu; break;
-                case "Right Alt": key = Keys.RMenu; break;
-                case "Left Shift": key = Keys.LShiftKey; break;
-                case "Right Shift": key = Keys.RShiftKey; break;
-                case "Left Windows": key = Keys.LWin; break;
-                case "Right Windows": key = Keys.RWin; break;
-                case "Mouse Left": key = KeysHelper.KEY_MOUSE_LEFT; break;
-                case "Mouse Right": key = KeysHelper.KEY_MOUSE_RIGHT; break;
-                case "Mouse Middle (M3)": key = KeysHelper.KEY_MOUSE_MIDDLE; break;
-                case "Mouse Wheel Change": key = KeysHelper.KEY_WHEEL_CHANGE; break;
-                case "Mouse Side Forward (M4)": key = KeysHelper.KEY_MOUSE_FORWARD; break;
-                case "Mouse Side Backward (M5)": key = KeysHelper.KEY_MOUSE_BACKWARD; break;
-                case "Arrow Up": key = Keys.Up; break;
-                case "Arrow Down": key = Keys.Down; break;
-                case "Arrow Right": key = Keys.Right; break;
-                case "Arrow Left": key = Keys.Left; break;
-            }
-            if (key == Keys.None)
+            int index = AlternateInputsBox.SelectedIndex;
+            if (index < 0 || index >= Lang.AlternateInputKeys.Length || SetResultKey == null)
             {
                 return;
             }
-            SetResultKey(key);
+            // 下拉框显示中文，但与 Lang.AlternateInputKeys 按同一顺序一一对应，不再依赖显示文本匹配
+            SetResultKey(Lang.AlternateInputKeys[index]);
             Close();
         }
     }

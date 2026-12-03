@@ -73,8 +73,7 @@ namespace KeyboardChatterBlocker
             Process[] priorProcesses = Process.GetProcesses().Where(p => p.ProcessName == currentProcess.ProcessName && p.Id != currentProcess.Id).ToArray();
             if (priorProcesses.Any())
             {
-                DialogResult result = MessageBox.Show($"Process '{priorProcesses[0].ProcessName}' (PID={priorProcesses[0].Id}) is already running."
-                    + " Would you like to close it?\nYes = Close other process\nNo = allow the duplicate\nCancel = close this window.", "Duplicate Process Detected", MessageBoxButtons.YesNoCancel);
+                DialogResult result = MessageBox.Show(Lang.DuplicateProcessMessage(priorProcesses[0].ProcessName, priorProcesses[0].Id), Lang.DuplicateProcessTitle, MessageBoxButtons.YesNoCancel);
                 switch (result)
                 {
                     case DialogResult.Yes:
@@ -94,7 +93,7 @@ namespace KeyboardChatterBlocker
                         }
                         if (priorProcesses.Any(p => !p.HasExited))
                         {
-                            DialogResult secondary = MessageBox.Show($"Failed to close other processes. Continue anyway?\nYes = run duplicate\nNo = Close", "Failed", MessageBoxButtons.YesNo);
+                            DialogResult secondary = MessageBox.Show(Lang.FailedToCloseOtherProcesses, Lang.FailedTitle, MessageBoxButtons.YesNo);
                             if (secondary != DialogResult.Yes)
                             {
                                 Close();
@@ -111,7 +110,8 @@ namespace KeyboardChatterBlocker
             }
             Program.Blocker.KeyBlockedEvent += LogKeyBlocked;
             InitializeComponent();
-            versionAboutLabel.Text = "Version: " + Application.ProductVersion;
+            ApplyLocalization();
+            versionAboutLabel.Text = Lang.VersionPrefix + Application.ProductVersion;
         }
 
         /// <summary>
@@ -122,7 +122,7 @@ namespace KeyboardChatterBlocker
         {
             DateTime now = DateTime.Now;
             bool wasScrolledToBottom = ChatterLogGrid.FirstDisplayedScrollingRowIndex + ChatterLogGrid.DisplayedRowCount(true) >= ChatterLogGrid.RowCount;
-            ChatterLogGrid.Rows.Add(now, KeysHelper.Stringify(e.Key), e.Time, "[Edit]");
+            ChatterLogGrid.Rows.Add(now, KeysHelper.Stringify(e.Key), e.Time, Lang.CellConfigure);
             if (ChatterLogGrid.SortedColumn != null)
             {
                 ChatterLogGrid.Sort(ChatterLogGrid.SortedColumn, ChatterLogGrid.SortOrder == SortOrder.Ascending ? ListSortDirection.Ascending : ListSortDirection.Descending);
@@ -200,7 +200,7 @@ namespace KeyboardChatterBlocker
                 {
                     continue;
                 }
-                ChatterLogGrid.Rows.Add(time, key.Stringify(), chatterTime, "[Edit]");
+                ChatterLogGrid.Rows.Add(time, key.Stringify(), chatterTime, Lang.CellConfigure);
             }
             if (ChatterLogGrid.RowCount > 0)
             {
@@ -314,7 +314,7 @@ namespace KeyboardChatterBlocker
                     Directory.CreateDirectory(folder);
                 }
                 IWshRuntimeLibrary.IWshShortcut shortcut = (IWshRuntimeLibrary.IWshShortcut)new IWshRuntimeLibrary.WshShell().CreateShortcut(StartupLinkPath);
-                shortcut.Description = "Auto-Start Keyboard Chatter Blocker.";
+                shortcut.Description = Lang.StartupShortcutDescription;
                 shortcut.TargetPath = Application.ExecutablePath;
                 shortcut.WorkingDirectory = Path.GetDirectoryName(Application.ExecutablePath);
                 shortcut.Save();
@@ -334,7 +334,7 @@ namespace KeyboardChatterBlocker
             {
                 if (disable)
                 {
-                    string disableText = $"(Automatically disabled due to {reason})";
+                    string disableText = Lang.AutoDisabledNotice(reason);
                     if (EnableNoteLabel.Text != disableText) // Redundant check to discourage redraw
                     {
                         EnableNoteLabel.Text = disableText;
@@ -347,7 +347,7 @@ namespace KeyboardChatterBlocker
             {
                 Program.Blocker.Interceptor.DisableKeyboardHook();
                 Program.Blocker.Interceptor.DisableMouseHook();
-                EnableNoteLabel.Text = $"(Automatically disabled due to {reason})";
+                EnableNoteLabel.Text = Lang.AutoDisabledNotice(reason);
                 EnableNoteLabel.BackColor = Color.FromArgb(64, 255, 0, 0);
             }
             else
@@ -383,7 +383,7 @@ namespace KeyboardChatterBlocker
             {
                 if (FullScreenDetectHelper.IsFullscreen())
                 {
-                    SetAutoDisable(true, "fullscreen application");
+                    SetAutoDisable(true, Lang.AutoDisableReasonFullscreen);
                     foreach (ListViewItem item in AutoDisableProgramsList.Items)
                     {
                         item.BackColor = Color.Transparent;
@@ -394,7 +394,7 @@ namespace KeyboardChatterBlocker
             HashSet<string> programsToCheck = new HashSet<string>(Program.Blocker.AutoDisablePrograms);
             if (programsToCheck.Count == 0)
             {
-                SetAutoDisable(false, "none");
+                SetAutoDisable(false, Lang.AutoDisableReasonNone);
                 return;
             }
             bool any = false;
@@ -413,13 +413,13 @@ namespace KeyboardChatterBlocker
                 {
                     SetAutoDisableProgramHighlight(proc, true);
                     programsToCheck.Remove(proc);
-                    SetAutoDisable(true, $"open process ({proc})");
+                    SetAutoDisable(true, Lang.AutoDisableReasonOpenProcess(proc));
                     any = true;
                 }
             }
             if (!any)
             {
-                SetAutoDisable(false, "none");
+                SetAutoDisable(false, Lang.AutoDisableReasonNone);
             }
             else
             {
@@ -461,7 +461,7 @@ namespace KeyboardChatterBlocker
             AutoDisableOnFullscreenCheckbox.Checked = Program.Blocker.AutoDisableOnFullscreen;
             DisableOnFocusCheckbox.Checked = Program.Blocker.DisableOnlyIfFocus;
             ChatterThresholdBox.Value = Program.Blocker.GlobalChatterTimeLimit;
-            MeasureFromComboBox.Text = Program.Blocker.MeasureMode.ToString();
+            MeasureFromComboBox.SelectedIndex = (int)Program.Blocker.MeasureMode;
             EnabledCheckbox.Checked = Program.Blocker.IsEnabled;
             SaveStatsCheckbox.Checked = Program.Blocker.SaveStats;
             SaveChatterLogCheckbox.Checked = Program.Blocker.SaveChatterLog;
@@ -616,7 +616,7 @@ namespace KeyboardChatterBlocker
                 {
                     continue;
                 }
-                ConfigureKeysGrid.Rows.Add(keyData.Key.Stringify(), keyData.Value.Value, "[X]");
+                ConfigureKeysGrid.Rows.Add(keyData.Key.Stringify(), keyData.Value.Value, Lang.CellRemove);
             }
             ConfigureKeysGrid.ResumeLayout(true);
         }
@@ -644,7 +644,7 @@ namespace KeyboardChatterBlocker
             }
             if (!KeysHelper.TryGetKey(ConfigureKeysGrid[0, e.RowIndex].Value.ToString(), out Keys key))
             {
-                MessageBox.Show("Error: configure keys grid misconfigured, invalid key name!", "Keyboard Chatter Blocker", MessageBoxButtons.OK);
+                MessageBox.Show(Lang.GridErrorConfigureKeys, Lang.ErrorTitle, MessageBoxButtons.OK);
                 return;
             }
             if (e.ColumnIndex == 1) // Value column
@@ -708,7 +708,7 @@ namespace KeyboardChatterBlocker
             }
             Program.Blocker.KeysToChatterTime[result.Value] = Program.Blocker.GlobalChatterTimeLimit;
             Program.Blocker.SaveConfig();
-            ConfigureKeysGrid.Rows.Add(result.Value.Stringify(), Program.Blocker.GlobalChatterTimeLimit.ToString(), "[X]");
+            ConfigureKeysGrid.Rows.Add(result.Value.Stringify(), Program.Blocker.GlobalChatterTimeLimit.ToString(), Lang.CellRemove);
         }
 
         /// <summary>
@@ -730,7 +730,7 @@ namespace KeyboardChatterBlocker
             }
             if (!KeysHelper.TryGetKey(ChatterLogGrid[1, e.RowIndex].Value.ToString(), out Keys key))
             {
-                MessageBox.Show("Error: chatter log grid misconfigured, invalid key name!", "Keyboard Chatter Blocker", MessageBoxButtons.OK);
+                MessageBox.Show(Lang.GridErrorChatterLog, Lang.ErrorTitle, MessageBoxButtons.OK);
                 return;
             }
             else if (e.ColumnIndex == 3) // 'Configure' column
@@ -739,7 +739,7 @@ namespace KeyboardChatterBlocker
                 {
                     Program.Blocker.KeysToChatterTime[key] = Program.Blocker.GlobalChatterTimeLimit;
                     Program.Blocker.SaveConfig();
-                    ConfigureKeysGrid.Rows.Add(key.Stringify(), Program.Blocker.GlobalChatterTimeLimit.ToString(), "[X]");
+                    ConfigureKeysGrid.Rows.Add(key.Stringify(), Program.Blocker.GlobalChatterTimeLimit.ToString(), Lang.CellRemove);
                 }
                 string keyText = key.Stringify();
                 TabControl1.SelectedTab = KeysTabPage;
@@ -762,7 +762,7 @@ namespace KeyboardChatterBlocker
         /// </summary>
         private void AddProgramTextBox_Enter(object sender, EventArgs e)
         {
-            if (AddProgramTextBox.Text == "Program Name")
+            if (AddProgramTextBox.Text == Lang.AddProgramPlaceholder)
             {
                 AddProgramTextBox.Text = "";
             }
@@ -776,7 +776,7 @@ namespace KeyboardChatterBlocker
         {
             if (AddProgramTextBox.Text == "")
             {
-                AddProgramTextBox.Text = "Program Name";
+                AddProgramTextBox.Text = Lang.AddProgramPlaceholder;
             }
         }
 
@@ -838,7 +838,7 @@ namespace KeyboardChatterBlocker
         /// </summary>
         private void AddProgramTextBox_TextChanged(object sender, EventArgs e)
         {
-            bool eitherEnabled = AddProgramTextBox.Text.Trim().Length != 0 && AddProgramTextBox.Text != "Program Name";
+            bool eitherEnabled = AddProgramTextBox.Text.Trim().Length != 0 && AddProgramTextBox.Text != Lang.AddProgramPlaceholder;
             bool isExistingProgram = Program.Blocker.AutoDisablePrograms.Contains(AddProgramTextBox.Text.ToLowerInvariant().Trim());
             AddToListButton.Enabled = eitherEnabled && !isExistingProgram;
             RemoveProgramButton.Enabled = eitherEnabled && isExistingProgram;
@@ -939,11 +939,18 @@ namespace KeyboardChatterBlocker
         /// </summary>
         private void MeasureFromComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (Enum.TryParse(MeasureFromComboBox.Text, true, out KeyBlocker.MeasureFrom mode))
+            if (Loading) // 初始化期间回填选中项，不应触发保存配置
             {
-                Program.Blocker.MeasureMode = mode;
-                Program.Blocker.SaveConfig();
+                return;
             }
+            int index = MeasureFromComboBox.SelectedIndex;
+            if (index < 0 || index >= Lang.MeasureFromModes.Length)
+            {
+                return;
+            }
+            // 界面显示中文，但传给 KeyBlocker（并写入 config.txt）的仍是 Press/Release 枚举值
+            Program.Blocker.MeasureMode = Lang.MeasureFromModes[index];
+            Program.Blocker.SaveConfig();
         }
 
         /// <summary>

@@ -82,7 +82,7 @@ namespace KeyboardChatterBlocker
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show($"Could not apply setting: {line}:\n{ex}", "Failed to load config", MessageBoxButtons.OK);
+                            MessageBox.Show(Lang.ConfigApplyError(line, ex), Lang.ConfigLoadFailedTitle, MessageBoxButtons.OK);
                             Program.Close();
                             return;
                         }
@@ -97,7 +97,7 @@ namespace KeyboardChatterBlocker
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Could not load stats file - delete 'blocker_stats.csv' to bypass this error:\n{ex}", "Failed to load stats", MessageBoxButtons.OK);
+                    MessageBox.Show(Lang.StatsLoadError(ex), Lang.StatsLoadFailedTitle, MessageBoxButtons.OK);
                     Program.Close();
                     return;
                 }
@@ -149,7 +149,7 @@ namespace KeyboardChatterBlocker
             {
                 if (!KeysHelper.TryGetKey(settingName.Substring("key.".Length), out Keys key))
                 {
-                    MessageBox.Show("Config file contains setting '" + setting + "', which names an invalid key.", "KeyboardChatterBlocker Configuration Error", MessageBoxButtons.OK);
+                    MessageBox.Show(Lang.ConfigInvalidKey(setting), Lang.ConfigErrorTitle, MessageBoxButtons.OK);
                     return;
                 }
                 KeysToChatterTime[key] = uint.Parse(settingValue);
@@ -461,7 +461,7 @@ namespace KeyboardChatterBlocker
                     return;
                 }
                 Console.WriteLine($"Stats failed to save: {ex}");
-                MessageBox.Show($"Could not save stats file: is the data folder invalid, or have you opened the CSV in locking software?\nClose any locks before pressing OK to retry.", "Failed to save stats", MessageBoxButtons.OK);
+                MessageBox.Show(Lang.StatsSaveError, Lang.StatsSaveFailedTitle, MessageBoxButtons.OK);
                 try
                 {
                     File.WriteAllText(BlockerStatsFilePath, output.ToString());
