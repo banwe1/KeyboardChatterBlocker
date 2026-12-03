@@ -5,3 +5,14 @@ obj/
 [Dd]ebug/
 other/chocolatey-files/tools/
 *.npkg
+
+# 安全：密钥/凭证文件禁止入库（对应安全规则「密钥与凭证」）
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+google-services.json
