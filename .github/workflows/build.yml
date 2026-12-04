@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - master
+      - local/zh-CN
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Release (AnyCPU)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build KeyboardChatterBlocker
+        shell: pwsh
+        run: |
+          msbuild "KeyboardChatterBlocker\KeyboardChatterBlocker.csproj" `
+            /p:Configuration=Release `
+            /p:Platform=AnyCPU `
+            /t:Rebuild `
+            /v:minimal `
+            /nologo
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyboardChatterBlocker-Release
+          path: KeyboardChatterBlocker/bin/Release/
+          if-no-files-found: error
